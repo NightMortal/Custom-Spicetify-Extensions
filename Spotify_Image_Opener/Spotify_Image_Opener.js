@@ -1,4 +1,4 @@
-// NAME: Spotify Image Opener
+// NAME: Image Opener
 // AUTHOR: NightMortal
 // DESCRIPTION: Access album art, artist photos, and more with right-click context menus.
 // VERSION: 1.0.0
