@@ -12,9 +12,9 @@
 
 ## Features
 
-- Right-click on any album/track to access full-size album artwork
-- Right-click on artist pages to access profile pictures and banner images
-- Works with now playing bar album art
+- Right-click on any album or track to open the full-size album artwork, or to copy its URL
+- Right-click on the artist picture on an artist page to open the profile picture or the banner image, or to copy their URLs
+- Right-click on the album art in the now playing bar to open it or to copy its URL
 
 ## Installation
 
@@ -34,7 +34,7 @@
 
 2. Run:
    ```
-   spicetify config extensions Spotify_Image_Opener.js
+   spicetify config extensions Image_Opener.js
    spicetify apply
    ```
 
@@ -52,10 +52,15 @@ iwr -useb https://raw.githubusercontent.com/NightMortal/Custom-Spicetify-Extensi
 
 ## Usage
 
-Simply right-click on images or content you want to interact with:
+Right-click on images or content you want to interact with:
 
-- Album covers: Access the full-resolution artwork
-- Artist pages: Access the artist's profile picture and banner
+- Album covers and track rows: open the full-resolution artwork, or copy its URL
+- Artist page: right-click the artist picture to open the profile picture or the banner image
+- Now playing bar: right-click the album art of the current track
+
+The menu opens where the pointer is. Press Escape, scroll, or click somewhere else to close it.
+
+Tested with Spicetify 2.46.7 and Spotify 1.3.13 (version 2.0.0).
 
 ## Author
 
