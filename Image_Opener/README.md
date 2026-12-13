@@ -1,20 +1,25 @@
 # Image Opener
 
-> Access album art, artist photos, and more with right-click context menus
+Right-click menus for the pictures in Spotify: album art, artist pictures, artist gallery photos, and the now playing bar cover.
+
+Version 2.1.0. Tested with Spicetify 2.46.7 and Spotify 1.3.13.
 
 ## Screenshots
 
-### Album Art Context Menu
-![Album Art Context Menu](screenshot.png)
+### Album art menu
+![Album art menu](screenshot.png)
 
-### Artist Banner Context Menu
-![Artist Banner Context Menu](screenshot_banner.png)
+### Artist banner menu
+![Artist banner menu](screenshot_banner.png)
 
 ## Features
 
-- Right-click on any album or track to open the full-size album artwork, or to copy its URL
-- Right-click on the artist picture on an artist page to open the profile picture or the banner image, or to copy their URLs
-- Right-click on the album art in the now playing bar to open it or to copy its URL
+- Album and track covers: open the full-size artwork (640px) or copy its URL.
+- Artist page: open the artist profile picture (640px) or the banner image, or copy either URL. The banner entries show only when the page has a banner.
+- Artist gallery: open a photo from the About picture or from the photo carousel (1000px), or copy its URL.
+- Now playing bar: open the cover of the current track (640px) or copy its URL.
+
+The menu opens at the pointer. Press Escape, scroll, or click outside to close it.
 
 ## Installation
 
@@ -22,12 +27,12 @@
 
 1. Install [Spicetify](https://spicetify.app/)
 2. Install [Spicetify Marketplace](https://github.com/spicetify/spicetify-marketplace)
-3. Open Spotify and navigate to Marketplace
+3. Open Spotify and open Marketplace
 4. Search for "Image Opener" and click Install
 
-### Manual Installation
+### Manual installation
 
-1. Download `Image_Opener.js` to your Spicetify extensions folder:
+1. Copy `Image_Opener.js` to your Spicetify extensions folder:
    - Windows: `%appdata%\spicetify\Extensions\`
    - Linux: `~/.config/spicetify/Extensions/`
    - MacOS: `~/.config/spicetify/Extensions/`
@@ -38,33 +43,27 @@
    spicetify apply
    ```
 
-### One-line Installation
+### One-line installation
 
-For MacOS/Linux:
+MacOS and Linux:
 ```bash
 curl -fsSL https://raw.githubusercontent.com/NightMortal/Custom-Spicetify-Extensions/main/Image_Opener/install.sh | bash
 ```
 
-For Windows (PowerShell):
+Windows (PowerShell):
 ```powershell
 iwr -useb https://raw.githubusercontent.com/NightMortal/Custom-Spicetify-Extensions/main/Image_Opener/install.ps1 | iex
 ```
 
-## Usage
+## Notes
 
-Right-click on images or content you want to interact with:
-
-- Album covers and track rows: open the full-resolution artwork, or copy its URL
-- Artist page: right-click the artist picture to open the profile picture or the banner image
-- Now playing bar: right-click the album art of the current track
-
-The menu opens where the pointer is. Press Escape, scroll, or click somewhere else to close it.
-
-Tested with Spicetify 2.46.7 and Spotify 1.3.13 (version 2.0.0).
+- Some artist pages show only a banner. Right-click the banner on those pages.
+- Spotify does not return the artist profile picture through its Web API. The extension reads it from the client's own GraphQL data.
+- The extension needs `Spicetify.ContextMenu`, `Spicetify.Player`, and `Spicetify.Platform`.
 
 ## Author
 
-Created by NightMortal
+NightMortal
 
 ## License
 

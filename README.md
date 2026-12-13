@@ -1,10 +1,14 @@
 # Custom Spicetify Extensions
 
-A collection of custom extensions for [Spicetify](https://spicetify.app/).
+Extensions for [Spicetify](https://spicetify.app/).
 
-### [Image Opener](./Image_Opener)
+## Image Opener
 
-Access album art, artist photos, and more with right-click context menus.
+Version 2.1.0.
+
+Right-click menus for album art, artist pictures, artist gallery photos, and the now playing bar cover. You can open a picture or copy its URL.
+
+[Read the Image Opener readme](./Image_Opener)
 
 ## License
 

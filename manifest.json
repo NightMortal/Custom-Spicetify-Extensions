@@ -1,7 +1,7 @@
 [
   {
     "name": "Image Opener",
-    "description": "Access album art, artist photos, and more with right-click context menus.",
+    "description": "Right-click menus for album art, artist pictures, artist gallery photos, and the now playing bar cover.",
     "preview": "Image_Opener/screenshot.png",
     "main": "Image_Opener/Image_Opener.js",
     "readme": "Image_Opener/README.md",
