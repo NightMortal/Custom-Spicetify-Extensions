@@ -12,7 +12,7 @@ Right-click menus for album art, artist pictures, artist gallery photos, and the
 
 ## Copy Context
 
-Version 1.0.0.
+Version 1.0.1.
 
 Right-click menus that copy the name of a song, artist, album, playlist, show or episode to the clipboard.
 

@@ -1,14 +1,14 @@
 // NAME: Copy Context
 // AUTHOR: NightMortal
 // DESCRIPTION: Right-click menus that copy the name of a song, artist, album, playlist, show or episode to the clipboard.
-// VERSION: 1.0.0
+// VERSION: 1.0.1
 //
 // No dependencies. Does not change playback.
 
 (function CopyContext() {
   "use strict";
 
-  const VERSION = "1.0.0";
+  const VERSION = "1.0.1";
 
   if (window.__copyContext) return;
   if (!window.Spicetify) {
@@ -357,8 +357,8 @@
   const isEpisode = single("episode");
   const isShow = single("show");
   const isMulti = (uris) => Array.isArray(uris) && uris.length > 1;
-  const isSupported = (uris) =>
-    Array.isArray(uris) && uris.length === 1 && SUPPORTED.has(typeOf(uris[0]));
+  const allSupported = (uris) =>
+    Array.isArray(uris) && uris.length > 0 && uris.every((uri) => SUPPORTED.has(typeOf(uri)));
 
   const subItems = [
     item("Song name", "title", isTrack),
@@ -372,7 +372,7 @@
     item("Episode name", "title", isEpisode),
     item("Show name", "title", isShow),
     item("All names", "names", isMulti),
-    item("All details", "details", isSupported),
+    item("All details", "details", allSupported),
   ];
 
   const menu = [];

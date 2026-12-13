@@ -2,7 +2,7 @@
 
 Right-click menus that copy the name of a song, artist, album, playlist, show or episode to the clipboard.
 
-Version 1.0.0. Tested with Spicetify 2.46.7 and Spotify 1.3.13.
+Version 1.0.1. Tested with Spicetify 2.46.7 and Spotify 1.3.13.
 
 ## Screenshots
 
