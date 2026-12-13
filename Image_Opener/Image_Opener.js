@@ -1,7 +1,7 @@
 // NAME: Image Opener
 // AUTHOR: NightMortal
 // DESCRIPTION: Right-click menus for album art, artist pictures, artist gallery photos, and the now playing bar cover.
-// VERSION: 2.1.0
+// VERSION: 2.1.1
 
 (async () => {
     const API = "https://api.spotify.com/v1";
@@ -27,7 +27,12 @@
     const STYLE_ID = "image-opener-styles";
 
     function ready() {
-        return !!(Spicetify?.ContextMenu?.SubMenu && Spicetify?.Player && Spicetify?.CosmosAsync);
+        try {
+            return !!(Spicetify?.ContextMenu?.SubMenu && Spicetify?.Player && Spicetify?.CosmosAsync);
+        } catch {
+            // The client has not defined Spicetify yet.
+            return false;
+        }
     }
 
     // The client can be slow on a cold start, so keep waiting. Report once if
@@ -143,14 +148,15 @@
     // client, but the page always paints the cover art.
     let lastClickedArt = { url: null, at: 0 };
 
-    function coverArtIn(element) {
-        if (!element?.querySelectorAll) return null;
-        let node = element;
-        for (let depth = 0; node && depth < 6; depth++) {
+    // A row or card shows one picture. Climb from the element until exactly one
+    // picture is in view. A container with many pictures is not one item.
+    function oneImageUp(start, maxDepth) {
+        let node = start;
+        for (let depth = 0; node && depth < maxDepth; depth++) {
+            if (!node.querySelectorAll) return null;
             const images = Array.from(node.querySelectorAll("img[src]")).filter((image) =>
                 /scdn\.co\/image\//.test(image.src)
             );
-            // A container with many pictures is not one row or card: stop.
             if (images.length > 1) return null;
             if (images.length === 1) return images[0].src;
             node = node.parentElement;
@@ -158,20 +164,16 @@
         return null;
     }
 
-    // The same album or track on the open page: climb from its link to the first
-    // container that holds exactly one picture.
+    function coverArtIn(element) {
+        return oneImageUp(element, 6);
+    }
+
+    // The same album or track on the open page.
     function pageCoverArt(id) {
         for (const kind of ["track", "album"]) {
             for (const link of document.querySelectorAll(`a[href*="/${kind}/${id}"]`)) {
-                let node = link;
-                for (let depth = 0; node && depth < 8; depth++) {
-                    const images = Array.from(node.querySelectorAll("img[src]")).filter((image) =>
-                        /scdn\.co\/image\//.test(image.src)
-                    );
-                    if (images.length > 1) break;
-                    if (images.length === 1) return images[0].src;
-                    node = node.parentElement;
-                }
+                const url = oneImageUp(link, 8);
+                if (url) return url;
             }
         }
 
@@ -266,12 +268,9 @@
                 includePrerelease: true,
             });
             const visuals = result?.data?.artistUnion?.visuals ?? null;
-            const images = {
-                picture: largestSourceUrl(visuals?.avatarImage?.sources),
-                banner: largestSourceUrl(visuals?.headerImage?.sources),
-            };
-            if (images.picture || images.banner) artistImageCache.set(artistId, images);
-            return images;
+            const picture = largestSourceUrl(visuals?.avatarImage?.sources);
+            if (picture) artistImageCache.set(artistId, { picture });
+            return { picture };
         } catch (error) {
             console.warn("[Image Opener] Artist GraphQL call failed:", String(error?.message ?? error));
             return null;
@@ -404,7 +403,15 @@
         // to live inside it to take clicks.
         const dialog = document.querySelector("dialog[open]");
         (dialog ?? document.body).appendChild(menu);
-        if (dialog) dialog.addEventListener("close", () => closePopup(), { once: true });
+        if (dialog) {
+            dialog.addEventListener(
+                "close",
+                () => {
+                    if (popup === menu) closePopup();
+                },
+                { once: true }
+            );
+        }
 
         try {
             menu.showPopover?.();
@@ -869,6 +876,7 @@
 
     function onPageChange() {
         headerCache = { artistId: null, picture: null, banner: null, bannerElement: null, at: 0 };
+        lastClickedArt = { url: null, at: 0 };
         closePopup();
     }
 

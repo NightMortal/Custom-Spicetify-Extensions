@@ -4,7 +4,7 @@ Extensions for [Spicetify](https://spicetify.app/).
 
 ## Image Opener
 
-Version 2.1.0.
+Version 2.1.1.
 
 Right-click menus for album art, artist pictures, artist gallery photos, and the now playing bar cover. You can open a picture or copy its URL.
 

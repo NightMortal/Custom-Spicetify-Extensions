@@ -1,32 +1,29 @@
-#!/bin/bash
-set -e
+#!/usr/bin/env bash
+set -euo pipefail
 
 if ! command -v spicetify &> /dev/null; then
-    echo "Error: Spicetify not found. Please install it first."
+    echo "Error: Spicetify not found. Install it first: https://spicetify.app/docs/getting-started"
     exit 1
 fi
 
-if [[ "$OSTYPE" == "darwin"* ]]; then
-    default_dir="$HOME/.config/spicetify/Extensions"
-    config_file="$HOME/.config/spicetify/config-xpui.ini"
-elif [[ "$OSTYPE" == "linux"* ]]; then
-    default_dir="$HOME/.config/spicetify/Extensions"
-    config_file="$HOME/.config/spicetify/config-xpui.ini"
-else
-    echo "Error: Unsupported operating system"
-    exit 1
-fi
+case "$OSTYPE" in
+    darwin*|linux*) ;;
+    *)
+        echo "Error: Unsupported operating system"
+        exit 1
+        ;;
+esac
 
+url="https://raw.githubusercontent.com/NightMortal/Custom-Spicetify-Extensions/main/Image_Opener/Image_Opener.js"
+default_dir="$HOME/.config/spicetify/Extensions"
 extensions_dir=""
 
-if spicetify -c &> /dev/null; then
-    extensions_dir=$(spicetify -c | grep "ExtensionsDirectory" | cut -d '"' -f2)
-fi
-
-if [ -z "$extensions_dir" ] && [ -f "$config_file" ]; then
-    ext_line=$(grep "extensions_path" "$config_file" 2>/dev/null || echo "")
-    if [ ! -z "$ext_line" ]; then
-        extensions_dir=$(echo "$ext_line" | cut -d '=' -f2 | tr -d ' ')
+# `spicetify -c` prints the config file path.
+config_file=$(spicetify -c 2>/dev/null | head -n 1 || true)
+if [ -n "$config_file" ] && [ -f "$config_file" ]; then
+    ext_line=$(grep -E '^[[:space:]]*extensions_path[[:space:]]*=' "$config_file" 2>/dev/null | head -n 1 || true)
+    if [ -n "$ext_line" ]; then
+        extensions_dir=$(printf '%s' "$ext_line" | cut -d '=' -f2- | tr -d '[:space:]')
     fi
 fi
 
@@ -39,40 +36,29 @@ if [ ! -d "$extensions_dir" ]; then
 fi
 
 extension_file="$extensions_dir/Image_Opener.js"
-is_configured=$(spicetify config | grep -c "Image_Opener.js" || echo "0")
 
 if [ ! -f "$extension_file" ]; then
     if command -v curl &> /dev/null; then
-        curl -s -o "$extension_file" "https://raw.githubusercontent.com/NightMortal/Custom-Spicetify-Extensions/main/Image_Opener/Image_Opener.js" || {
-            echo "Error: Failed to download extension";
-            exit 1;
-        }
+        curl -fsSL -o "$extension_file" "$url" || { echo "Error: Failed to download extension"; exit 1; }
     elif command -v wget &> /dev/null; then
-        wget -q -O "$extension_file" "https://raw.githubusercontent.com/NightMortal/Custom-Spicetify-Extensions/main/Image_Opener/Image_Opener.js" || {
-            echo "Error: Failed to download extension";
-            exit 1;
-        }
+        wget -q -O "$extension_file" "$url" || { echo "Error: Failed to download extension"; exit 1; }
     else
         echo "Error: Neither curl nor wget found"
         exit 1
     fi
-    
-    if [ ! -f "$extension_file" ] || [ ! -s "$extension_file" ]; then
+
+    if [ ! -s "$extension_file" ]; then
         echo "Error: Downloaded file is empty or missing"
+        rm -f "$extension_file"
         exit 1
     fi
-    
-    spicetify config extensions Image_Opener.js || { echo "Error: Failed to configure spicetify"; exit 1; }
-    spicetify apply || { echo "Error: Failed to apply configuration"; exit 1; }
-    echo "Success: Image_Opener installed"
-    
-elif [ "$is_configured" -eq 0 ]; then
-    spicetify config extensions Image_Opener.js || { echo "Error: Failed to configure spicetify"; exit 1; }
-    spicetify apply || { echo "Error: Failed to apply configuration"; exit 1; }
-    echo "Success: Image_Opener configured"
-    
-else
-    echo "Success: Image_Opener already installed and configured"
 fi
 
-exit 0
+if [ -n "$(spicetify config 2>/dev/null | grep 'Image_Opener.js' || true)" ]; then
+    echo "Success: Image_Opener already installed and configured"
+    exit 0
+fi
+
+spicetify config extensions Image_Opener.js || { echo "Error: Failed to configure spicetify"; exit 1; }
+spicetify apply || { echo "Error: Failed to apply configuration"; exit 1; }
+echo "Success: Image_Opener installed"

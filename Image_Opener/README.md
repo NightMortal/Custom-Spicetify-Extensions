@@ -2,15 +2,21 @@
 
 Right-click menus for the pictures in Spotify: album art, artist pictures, artist gallery photos, and the now playing bar cover.
 
-Version 2.1.0. Tested with Spicetify 2.46.7 and Spotify 1.3.13.
+Version 2.1.1. Tested with Spicetify 2.46.7 and Spotify 1.3.13.
 
 ## Screenshots
 
-### Album art menu
-![Album art menu](screenshot.png)
+### Album page
+![Album page menu](screenshot.png)
 
-### Artist banner menu
-![Artist banner menu](screenshot_banner.png)
+### Track row
+![Track row menu](screenshot_title.png)
+
+### Artist page
+![Artist page menu](screenshot_banner.png)
+
+### Now playing view
+![Now playing view menu](screenshot_now_playing.png)
 
 ## Features
 
@@ -54,6 +60,8 @@ Windows (PowerShell):
 ```powershell
 iwr -useb https://raw.githubusercontent.com/NightMortal/Custom-Spicetify-Extensions/main/Image_Opener/install.ps1 | iex
 ```
+
+The scripts download the extension only when the file is missing, then enable it.
 
 ## Notes
 

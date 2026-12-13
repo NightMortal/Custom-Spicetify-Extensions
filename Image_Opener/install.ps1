@@ -1,94 +1,78 @@
 function Test-CommandExists {
     param ($command)
-    $oldPreference = $ErrorActionPreference
-    $ErrorActionPreference = 'stop'
-    try {
-        if (Get-Command $command) { return $true }
-    } catch {
-        return $false
-    } finally {
-        $ErrorActionPreference = $oldPreference
-    }
+    return [bool](Get-Command $command -ErrorAction SilentlyContinue)
 }
 
 if (-not (Test-CommandExists "spicetify")) {
-    Write-Host "Error: Spicetify not found. Please install it first: https://spicetify.app/docs/getting-started" -ForegroundColor Red
+    Write-Host "Error: Spicetify not found. Install it first: https://spicetify.app/docs/getting-started" -ForegroundColor Red
     exit 1
 }
 
+$url = "https://raw.githubusercontent.com/NightMortal/Custom-Spicetify-Extensions/main/Image_Opener/Image_Opener.js"
+$defaultDir = Join-Path $env:APPDATA "spicetify\Extensions"
+$extensionsDir = ""
+
+# `spicetify -c` prints the config file path.
+$configPath = ""
 try {
-    try {
-        $config = spicetify -c
-        if ($null -eq $config) { throw "Cannot read spicetify config" }
-        
-        $m = $config | Select-String '"ExtensionsDirectory":\s*"(.*?)"'
-        $d = if ($m) { $m.Matches.Groups[1].Value } else { "" }
-        
-        if ([string]::IsNullOrEmpty($d)) {
-            $configPath = ""
-            if (Test-Path "$env:APPDATA\spicetify\config-xpui.ini") {
-                $configPath = "$env:APPDATA\spicetify\config-xpui.ini"
-            } elseif (Test-Path "~/.config/spicetify/config-xpui.ini") {
-                $configPath = "~/.config/spicetify/config-xpui.ini"
-            }
-            
-            if (-not [string]::IsNullOrEmpty($configPath)) {
-                $configContent = Get-Content $configPath
-                $extLine = $configContent | Select-String "extensions_path = (.*)"
-                if ($extLine) {
-                    $d = $extLine.Matches.Groups[1].Value
-                }
-            }
-            
-            if ([string]::IsNullOrEmpty($d)) {
-                $d = "$env:APPDATA\spicetify\Extensions"
-            }
-        }
-    } catch {
-        $d = "$env:APPDATA\spicetify\Extensions"
-    }
-    
-    if (-not (Test-Path $d)) {
-        try {
-            New-Item -Path $d -ItemType Directory -Force | Out-Null
-        } catch {
-            Write-Host "Error: Failed to create extensions directory" -ForegroundColor Red
-            exit 1
-        }
-    }
-    
-    $f = Join-Path $d "Image_Opener.js"
-    $c = @(spicetify config | Select-String "Image_Opener\.js").Count -gt 0
-    
-    if (-not (Test-Path $f)) {
-        try {
-            Invoke-WebRequest -Uri "https://raw.githubusercontent.com/NightMortal/Custom-Spicetify-Extensions/main/Image_Opener/Image_Opener.js" -OutFile $f -UseBasicParsing -ErrorAction Stop
-        } catch {
-            Write-Host "Error: Failed to download extension" -ForegroundColor Red
-            exit 1
-        }
-        
-        try {
-            spicetify config extensions Image_Opener.js
-            spicetify apply
-            Write-Host "Success: Image_Opener installed" -ForegroundColor Green
-        } catch {
-            Write-Host "Error: Failed to configure spicetify" -ForegroundColor Red
-            exit 1
-        }
-    } elseif (-not $c) {
-        try {
-            spicetify config extensions Image_Opener.js
-            spicetify apply
-            Write-Host "Success: Image_Opener configured" -ForegroundColor Green
-        } catch {
-            Write-Host "Error: Failed to configure spicetify" -ForegroundColor Red
-            exit 1
-        }
-    } else {
-        Write-Host "Success: Image_Opener already installed and configured" -ForegroundColor Green
-    }
+    $configPath = (spicetify -c 2>$null | Select-Object -First 1)
 } catch {
-    Write-Host "Error: An unexpected error occurred" -ForegroundColor Red
+    $configPath = ""
+}
+
+if ($configPath -and (Test-Path $configPath)) {
+    $extLine = Get-Content -Path $configPath | Select-String '^\s*extensions_path\s*=' | Select-Object -First 1
+    if ($extLine) {
+        $extensionsDir = (($extLine.Line -split '=', 2)[1]).Trim()
+    }
+}
+
+if ([string]::IsNullOrWhiteSpace($extensionsDir)) {
+    $extensionsDir = $defaultDir
+}
+
+if (-not (Test-Path $extensionsDir)) {
+    try {
+        New-Item -Path $extensionsDir -ItemType Directory -Force | Out-Null
+    } catch {
+        Write-Host "Error: Failed to create extensions directory" -ForegroundColor Red
+        exit 1
+    }
+}
+
+$extensionFile = Join-Path $extensionsDir "Image_Opener.js"
+
+if (-not (Test-Path $extensionFile)) {
+    try {
+        Invoke-WebRequest -Uri $url -OutFile $extensionFile -UseBasicParsing -ErrorAction Stop
+    } catch {
+        Write-Host "Error: Failed to download extension" -ForegroundColor Red
+        exit 1
+    }
+
+    if (-not (Test-Path $extensionFile) -or (Get-Item $extensionFile).Length -eq 0) {
+        Write-Host "Error: Downloaded file is empty or missing" -ForegroundColor Red
+        Remove-Item $extensionFile -ErrorAction SilentlyContinue
+        exit 1
+    }
+}
+
+$configured = @(spicetify config 2>$null | Select-String "Image_Opener\.js").Count -gt 0
+if ($configured) {
+    Write-Host "Success: Image_Opener already installed and configured" -ForegroundColor Green
+    exit 0
+}
+
+spicetify config extensions Image_Opener.js
+if ($LASTEXITCODE -ne 0) {
+    Write-Host "Error: Failed to configure spicetify" -ForegroundColor Red
     exit 1
 }
+
+spicetify apply
+if ($LASTEXITCODE -ne 0) {
+    Write-Host "Error: Failed to apply configuration" -ForegroundColor Red
+    exit 1
+}
+
+Write-Host "Success: Image_Opener installed" -ForegroundColor Green
