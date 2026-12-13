@@ -1,6 +1,6 @@
 // NAME: Image Opener
 // AUTHOR: NightMortal
-// DESCRIPTION: Access album art, artist photos, and more with right-click context menus.
+// DESCRIPTION: Right-click menus for album art, artist pictures, artist gallery photos, and the now playing bar cover.
 // VERSION: 2.1.0
 
 (async () => {
