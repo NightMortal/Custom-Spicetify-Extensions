@@ -12,5 +12,19 @@
       }
     ],
     "tags": ["image", "context-menu", "album-art", "artist", "utility"]
+  },
+  {
+    "name": "Copy Context",
+    "description": "Right-click menus that copy the name of a song, artist, album, playlist, show or episode to the clipboard.",
+    "preview": "Copy_Context/screenshot.png",
+    "main": "Copy_Context/Copy_Context.js",
+    "readme": "Copy_Context/README.md",
+    "authors": [
+      {
+        "name": "NightMortal",
+        "url": "https://github.com/NightMortal"
+      }
+    ],
+    "tags": ["clipboard", "context-menu", "copy", "utility"]
   }
 ]
